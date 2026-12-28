@@ -52,8 +52,22 @@ python -m unittest discover -s tests
 
 この例は元配置が1勝2敗、後列交換が2勝1敗、控え追加は未検証です。個別戦闘の結果だけでは他の対戦候補への効果や平均順位の改善は推定できません。
 
+## MetaTFT の装備候補を調べる（任意）
+
+```sh
+python -m pip install ".[metatft]"
+python -m playwright install chromium
+python -m tft_replay_review.metatft sync Jax Qiyana --patch 19.2b
+python -m tft_replay_review.metatft show 19.2b Jax --kind artifact
+python -m tft_replay_review.metatft show 19.2b Jax --kind radiant
+```
+
+指定した駒の [MetaTFT](https://www.metatft.com/units) 公開ビルド表を表示順に読み、作業ディレクトリの `metatft.sqlite` に保存します。`--patch` は表示中のパッチを照合します。過去のパッチは保存済みの場合のみ参照できます。同じ駒・パッチ・集計条件の再取得で候補を入れ替えます。
+
+`items.kind` は通常装備（`normal`）、アーティファクト（`artifact`）、レディアント（`radiant`）の3種類です。`normal` は3枠とも通常のビルド、他の2種類は該当装備を含むビルドを返します。混在するビルドは両方の枠に数えます。各種類の上限は既定で4件です（`sync --limit` で変更可能）。`show` はオフラインで使えます。
+
 ## 利用範囲
 
 - 試合後の学習専用です。対戦中の判断支援、相手のリアルタイム追跡、ゲームの自動操作は対象外です。
 - [RiotのTFTポリシー](https://developer.riotgames.com/docs/tft) と [一般ポリシー](https://developer.riotgames.com/policies/general) を確認してください。プレイヤー向け製品にはAPI利用の有無を問わず登録が求められます。提供前に登録・審査・指定の権利表示を確認してください。
-- [TFT Academy](https://tftacademy.com/policies/terms-of-use) と [TFT Flow](https://tftflow.com/terms-of-service) は任意の参照先です。サイトのデータ、画像、SQLiteや外部Skillは同梱しません。
+- [TFT Academy](https://tftacademy.com/policies/terms-of-use) と [MetaTFT](https://www.metatft.com/tos) は任意の参照先です。サイトのデータ、画像、SQLiteや外部Skillは同梱しません。
