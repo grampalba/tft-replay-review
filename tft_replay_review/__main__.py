@@ -2,8 +2,16 @@
 
 import argparse
 import json
+import string
 from pathlib import Path
 from .core import combine, prepare
+
+
+MARKDOWN_ENTITIES = str.maketrans({c: f"&#{ord(c)};" for c in string.punctuation})
+
+
+def markdown_text(value):
+    return " ".join(value.split()).translate(MARKDOWN_ENTITIES)
 
 
 def report(plans, results):
@@ -25,8 +33,10 @@ def report(plans, results):
         control = next((t for t in rows if t["baseline"]), None)
         for p in (p for p in plans if p["round"] == stage):
             trial = next((t for t in rows if t["url"] == p["url"]), None)
-            label = p["label"]
-            sections.extend(["", f"### [{label}]({p['url']})", p["note"]])
+            label = markdown_text(p["label"])
+            sections.extend(
+                ["", f"### [{label}]({p['url']})", markdown_text(p["note"])]
+            )
             if not trial:
                 sections.append("Untested")
                 continue

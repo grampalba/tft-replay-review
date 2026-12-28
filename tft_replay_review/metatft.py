@@ -84,12 +84,11 @@ def schema(db):
     }
     if tables and tables != {"patches", "items", "builds"}:
         raise ValueError("Use a dedicated MetaTFT database")
-    values = ", ".join(repr(k.value) for k in ItemKind)
-    db.executescript(f"""
+    db.executescript("""
     CREATE TABLE IF NOT EXISTS patches(patch TEXT PRIMARY KEY NOT NULL);
     CREATE TABLE IF NOT EXISTS items(
         patch TEXT NOT NULL REFERENCES patches, item TEXT NOT NULL, name TEXT NOT NULL,
-        kind TEXT NOT NULL CHECK(kind IN ({values})), PRIMARY KEY(patch,item));
+        kind TEXT NOT NULL CHECK(kind IN ('normal', 'artifact', 'radiant')), PRIMARY KEY(patch,item));
     CREATE TABLE IF NOT EXISTS builds(
         patch TEXT NOT NULL REFERENCES patches, unit TEXT NOT NULL, champion TEXT NOT NULL,
         filters TEXT NOT NULL, position INTEGER NOT NULL CHECK(position>0),
@@ -208,8 +207,11 @@ def scrape(page, unit, limit, expected=None):
         raise ValueError(f"Unexpected table: {header}")
     rows = table.locator("tbody tr")
     rows.first.locator(".BuildImg").first.wait_for(state="attached")
-    filters = page.locator(".FilterElement").all_inner_texts()
-    patches = [s for s in filters if re.fullmatch(r"\d+\.\d+[a-z]?", s)]
+    patch_pattern = re.compile(r"^\d+\.\d+[a-z]?$")
+    controls = page.locator(".FilterElement")
+    controls.filter(has_text=patch_pattern).first.wait_for()
+    filters = controls.all_inner_texts()
+    patches = [s for s in filters if patch_pattern.fullmatch(s)]
     if len(patches) != 1 or (expected and patches[0] != expected):
         raise ValueError(f"Check patch: got {patches}, expected {expected}")
     selected = select_rows(read_builds(rows), limit)
@@ -238,7 +240,7 @@ def sync(args):
 
     with sync_playwright() as pw, closing(sqlite3.connect(args.db)) as db:
         schema(db)
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(chromium_sandbox=True)
         page = browser.new_page(locale="en-US", viewport={"width": 1500, "height": 960})
         page.set_default_timeout(20000)
         visit(page, "/units")

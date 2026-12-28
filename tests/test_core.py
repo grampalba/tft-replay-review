@@ -48,6 +48,17 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("trial counts differ", report(self.plans, ["L18", "W20 L18", "-"]))
         self.assertEqual(combine(self.plans, ["L18", "-", "-"])[0]["losses"], 1)
 
+    def test_report_renders_external_text_literally(self):
+        variant = self.data[0]["variants"][0]
+        variant["label"] = "Swap [left] & right"
+        variant["note"] = "First line\r\n# Next <b>text</b> ![icon](example.png)"
+        plans = prepare(self.data)
+        text = report(plans, ["L18", "-", "-"])
+        self.assertIn(f"### [Swap &#91;left&#93; &#38; right]({plans[0]['url']})", text)
+        self.assertIn("First line &#35; Next &#60;b&#62;", text)
+        self.assertNotIn("![icon]", text)
+        self.assertEqual(plans[0]["note"], variant["note"])
+
     def test_run_outcomes(self):
         trial = combine(self.plans, ["L18 W20", "-", "-"])[0]
         self.assertEqual(trial["runs"], [["loss", 18], ["win", 20]])
