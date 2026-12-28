@@ -42,11 +42,15 @@ class ReviewTests(unittest.TestCase):
             prepare(self.data)
 
     def test_baseline(self):
-        self.assertIn("判断保留", report(self.plans, ["W12 W14", "L15", "-"]))
-        self.assertIn("判断保留", report(self.plans, ["-", "L15", "-"]))
-        self.assertIn("+1勝", report(self.plans, ["L18", "W20", "-"]))
-        self.assertIn("試行数", report(self.plans, ["L18", "W20 L18", "-"]))
+        self.assertIn("Inconclusive", report(self.plans, ["W12 W14", "L15", "-"]))
+        self.assertIn("Inconclusive", report(self.plans, ["-", "L15", "-"]))
+        self.assertIn("win difference vs. baseline +1", report(self.plans, ["L18", "W20", "-"]))
+        self.assertIn("trial counts differ", report(self.plans, ["L18", "W20 L18", "-"]))
         self.assertEqual(combine(self.plans, ["L18", "-", "-"])[0]["losses"], 1)
+
+    def test_run_outcomes(self):
+        trial = combine(self.plans, ["L18 W20", "-", "-"])[0]
+        self.assertEqual(trial["runs"], [["loss", 18], ["win", 20]])
 
     def test_incomplete_and_invalid(self):
         for results in [

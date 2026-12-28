@@ -1,12 +1,12 @@
-# 判断と根拠をつなげる
+# Review decisions using replay evidence
 
-1. 初期構成の意図を確認。所持枚数、装備、オーグメント、解放期限を記録。必要な駒が出なかった場合と、出たが買わなかった場合を分ける。追加リロールをした世界で、その後のショップが同じとは仮定しない。
-2. 2-5、2-7、3-2、3-5、4-2の所持金・レベル・XP・HPを可能な範囲で表にする。購入前後や戦闘開始後の値を区別する。利子を失う代償、レベルを上げた後に出せる駒、売却に必要な時間を調べる。リロール構成に高速レベル上げの基準を一律適用しない。
-3. 判断時点での対戦候補を数え、相手ごとの主力の位置を確認する。実際の相手が判明する前にできたことと、対戦後に分かったことを分ける。ほかの候補の盤面が見えなければ、未確認の人数も書く。
-4. 実戦の負けを再現できない場合は、星、駒名、装備、推し、オーグメント、向き、パッチを点検する。条件の誤りが見つかったら修正前の試行を混ぜない。
+1. Identify the intended composition. Record unit copies, items, augments, and unlock deadlines. Distinguish a unit that never appeared from one the player passed up. Extra rerolls could change every later shop.
+2. Where visible, tabulate gold, level, XP, and HP at 2-5, 2-7, 3-2, 3-5, and 4-2. Specify whether each observation came before a purchase, after it, or during combat. Check lost interest, which unit could fill a new slot, and whether there was time to sell units. Use economy targets that fit the composition. A reroll comp has different priorities from a fast level 8 comp.
+3. Count possible opponents before matchmaking and check each carry's position. Separate what the player could scout from what the fight later revealed. State how many potential opponents had unseen boards.
+4. If the baseline cannot reproduce a loss, recheck star levels, unit IDs, items, the Bias selection, augments, board orientation, and patch. Discard trials run before correcting any errors.
 
-## 公開ガイドの参照
+## Check external references
 
-試合と同じパッチの [TFT Academy](https://tftacademy.com/tierlist/comps) の該当構成を探す。選択条件、ステージ別の目標のうち判断に関係する点だけを要約し、参照先とパッチを添える。例として [Set 19 のジャックス](https://tftacademy.com/tierlist/comps/set-19-jaxdd) では、ドラフト前の解放条件が検討対象。サイトの更新で対象パッチが変わっていたら一致を前提にしない。
+Find the composition on [TFT Academy](https://tftacademy.com/tierlist/comps). Cite the page and patch. Summarize only the relevant entry conditions and stage goals. For example, check the unlock requirements before the carousel for [Set 19 Jax](https://tftacademy.com/tierlist/comps/set-19-jaxdd). Flag any patch mismatch.
 
-MetaTFT の同一パッチの候補を show で確認する。集計期間、ランク帯、試合数を添え、平均順位を装備変更の因果効果として扱わない。アーティファクトとレディアントは当時入手できたものに絞り、残りの枠も手持ち素材と照合する。データがなければ録画から分析を続ける。外部サイトのコンテンツやローカルDBを配布物に含めない。
+Use MetaTFT's locally saved builds for the same patch with `show`. Include the date range, rank bracket, and sample size. Average placement alone cannot establish the effect of an item swap. Check which Artifacts and Radiant items were available and whether the player could craft the remaining items. If build data is missing, continue with replay evidence. Keep third-party content and local databases out of distributions.

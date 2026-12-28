@@ -8,15 +8,15 @@
     "aug": [],
     "enemyAug": [],
     "variants": [
-      {"label": "元配置", "note": "動作確認用の架空の盤面。"},
+      {"label": "Baseline", "note": "This example uses a fictional board."},
       {
-        "label": "後列を左右交換",
-        "note": "前衛と装備は固定する。",
+        "label": "Swap the backline",
+        "note": "Keep the frontline and items unchanged.",
         "replace": {"41": "47 Jinx 2 InfinityEdge", "47": "41 Lucian 1"}
       },
       {
-        "label": "控えを追加",
-        "note": "空き枠と控えがあった場合だけ検討する。",
+        "label": "Field a benched unit",
+        "note": "Only consider this if you had an open team slot and the unit on your bench.",
         "add": ["15 Kennen 1"]
       }
     ]

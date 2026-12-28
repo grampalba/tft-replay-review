@@ -9,36 +9,36 @@ from .core import combine, prepare
 def report(plans, results):
     trials = combine(plans, results)
     sections = [
-        "# TFT 戦闘レビュー",
+        "# TFT Fight Review",
         "",
-        "各戦闘の近似盤面を比較。試行結果は実戦の勝率や平均順位を示しません。",
+        "These trials compare reconstructed boards. They cannot predict your live win rate or average placement.",
     ]
     for base in (p for p in plans if p["baseline"]):
         stage = base["round"]
         rows = [t for t in trials if t["round"] == stage]
         sections.extend(["", f"## {stage}"])
         if not rows:
-            sections.append("未検証。決着した試行がありません。")
+            sections.append("No trials reached a final outcome.")
             continue
         if rows[0].get("hold"):
-            sections.append("判断保留　" + rows[0]["hold"])
+            sections.append("Inconclusive. " + rows[0]["hold"])
         control = next((t for t in rows if t["baseline"]), None)
         for p in (p for p in plans if p["round"] == stage):
             trial = next((t for t in rows if t["url"] == p["url"]), None)
             label = p["label"]
             sections.extend(["", f"### [{label}]({p['url']})", p["note"]])
             if not trial:
-                sections.append("未検証")
+                sections.append("Untested")
                 continue
             wins, losses = trial["wins"], trial["losses"]
-            score = f"{wins}勝 {losses}敗"
+            score = f"{wins}W {losses}L"
             if control and not trial["baseline"] and not trial.get("hold"):
                 if len(control["runs"]) == len(trial["runs"]):
-                    score += f"（元配置との差 {wins - control['wins']:+d}勝）"
+                    score += f" (win difference vs. baseline {wins - control['wins']:+d})"
                 else:
-                    score += "（試行数が異なるため差の評価は保留）"
+                    score += " (trial counts differ, so the win totals cannot be compared directly)"
             sections.append(score)
-        sections.extend(["", "他の対戦候補への効果は別途確認してください。"])
+        sections.extend(["", "Test other possible opponents separately."])
     return "\n\n".join(s for s in sections if s) + "\n"
 
 

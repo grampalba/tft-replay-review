@@ -1,22 +1,24 @@
 # TFT Replay Review
 
-終了したTFTの録画を振り返り、判断時点で選べた手を比較するためのSkillとPythonツールです。セット19の盤面リンクに対応しています。
+**English** · [日本語](README.ja.md)
 
-**開発用・Riotへの製品登録は未確認です。** 本プロジェクトはRiot Gamesの公認を受けておらず、同社や関係者の見解を代表しません。Riot Gamesと関連する名称・資産の権利は各権利者に帰属します。
+Review a recorded Teamfight Tactics match and compare the plays you could have made at a specific moment. This repository includes an agent skill and a Python CLI for Set 19.
 
-## できること
+**Development project. Riot product registration is unverified.** Riot Games does not endorse this project. It does not represent the views of Riot Games or its affiliates. All names and assets belong to their respective owners.
 
-- 動画の概要、ステージ・レベル・所持金の切り抜き、指定秒のフレームをローカルに保存
-- 手入力またはSkillで確認した盤面から、PredicTFTの比較用リンクを生成
-- 実測した決着を集計。基準盤面で実戦の勝敗を再現できない場合は判断を保留
+## What you can do
 
-Pythonは盤面の自動認識や対戦サイトの操作を行いません。動画や結果をネットワークへ送信しません。共有リンクには盤面データが含まれます。録画の画像には個人情報が映ることがあるため、出力は非公開の場所に保存してください。
+- Extract a video overview, HUD samples showing stage, level, and gold, and frames at exact timestamps.
+- Build PredicTFT World Model links from boards you enter manually or verify with the skill.
+- Compare completed trials. The report flags inconclusive results when the original board fails to reproduce the recorded outcome in a majority of trials.
 
-## 使い方
+The CLI keeps recordings and results local. You identify units and run fights manually. Shared links contain board data, and frames may reveal player names. Save outputs in a private directory.
 
-Python 3.10以上でリポジトリのルートから実行します。盤面比較だけなら追加依存は不要です。AIエージェントで使う場合は [SKILL.md](SKILL.md) を読み込ませてください。
+## Getting started
 
-### 1. 動画から判断前後を切り出す
+Run the commands from the repository root with Python 3.10 or later. Board comparisons use only the Python standard library. To use an AI agent, load [SKILL.md](SKILL.md).
+
+### 1. Find the decision in your recording
 
 ```sh
 python -m pip install ".[video]"
@@ -24,25 +26,27 @@ python -m tft_replay_review frames replay.mp4 output
 python -m tft_replay_review frames replay.mp4 output 285 286.5
 ```
 
-最初の抽出で preview.jpg と、長さ18秒以上なら hud.jpg を出力します。HUDは16:9の標準配置を想定し、15秒から25秒ごとに縦に読み、次の列へ移ります。録画ごとに別の出力先を使ってください。
+The first extraction produces `preview.jpg` and, for recordings at least 18 seconds long, `hud.jpg`. The HUD crop assumes a standard 16:9 layout. Read down each column, starting at 15 seconds and advancing in 25-second steps. Use a separate output directory for each recording.
 
-### 2. 比較する盤面を決める
+### 2. Reconstruct the fight
 
-[架空の入力例](examples/boards.json) を編集します。両軍とも自分の視点で、11は最前列左、47は最後列右。駒は「マス 英語ID 星数 装備ID最大3個」。敵の左右はコードで変換します。特殊な駒は共有リンクのIDを確認してください。
+Edit a copy of the [fictional example](examples/boards.json). Enter both teams from your perspective. Position `11` is the leftmost frontline hex and `47` is the rightmost backline hex. The CLI mirrors the enemy board for you.
 
-- stage は整数、round はラウンド。actual は実戦の勝ち W、負け L、不明 ?。
-- mine と enemy は両軍の駒。aug と enemyAug は各軍のオーグメントID。
-- variants の先頭は元配置。replace は元のマスをキーとし、入れ替えを同時適用します。削除は空文字、追加は add に指定します。
+Each unit string contains the hex, English unit ID, star level, and up to three item IDs, such as `41 Jinx 2 InfinityEdge`. Check IDs for special units against a link from the board editor.
+
+- Set `stage` to an integer and `round` to the round label. Use `W`, `L`, or `?` for the recorded outcome in `actual`.
+- Enter units in `mine` and `enemy`, and augment IDs in `aug` and `enemyAug`.
+- Start `variants` with the original board. Key each `replace` entry by its original hex. Swaps apply simultaneously. Use an empty string to remove a unit and `add` to field a new one.
 
 ```sh
 python -m tft_replay_review plan examples/boards.json -o plan.json
 ```
 
-plan.json の各URLを開いて [World Model](https://predictft.com/world-model/) で確認します。非公式の共有形式のため、サイトの変更で動作しなくなる場合があります。[盤面の検証手順](references/predictft.md) と [判断の振り返り方](references/analysis.md) を参照してください。
+Open each URL in `plan.json` and verify the board in [World Model](https://predictft.com/world-model/). The unofficial link format may break if the site changes. See the [fight comparison guide](references/predictft.md) and [decision review guide](references/analysis.md).
 
-### 3. 結果を比較する
+### 3. Compare completed trials
 
-以下の勝敗は使い方を示す架空の入力です。盤面ごとに順番に W または L と決着秒を渡します。未検証はハイフンです。
+Pass one quoted group per board in input order. Each result combines `W` or `L` with the elapsed seconds. Use `-` for an untested board. In JSON output, each entry in `runs` pairs `win` or `loss` with the elapsed seconds.
 
 ```sh
 python -m tft_replay_review compare examples/boards.json "L18 L21 W20" "W19 L20 W23" "-" -o review.md
@@ -50,9 +54,9 @@ python -m tft_replay_review compare examples/boards.json "L18 L21 W20" "W19 L20 
 python -m unittest discover -s tests
 ```
 
-この例は元配置が1勝2敗、後列交換が2勝1敗、控え追加は未検証です。個別戦闘の結果だけでは他の対戦候補への効果や平均順位の改善は推定できません。
+In this fictional example, the baseline wins one of three trials and the backline swap wins two of three. The benched unit remains untested. These results cannot tell you how the swap would affect other matchups or your average placement.
 
-## MetaTFT の装備候補を調べる（任意）
+## Optional MetaTFT builds
 
 ```sh
 python -m pip install ".[metatft]"
@@ -62,12 +66,18 @@ python -m tft_replay_review.metatft show 19.2b Jax --kind artifact
 python -m tft_replay_review.metatft show 19.2b Jax --kind radiant
 ```
 
-指定した駒の [MetaTFT](https://www.metatft.com/units) 公開ビルド表を表示順に読み、作業ディレクトリの `metatft.sqlite` に保存します。`--patch` は表示中のパッチを照合します。過去のパッチは保存済みの場合のみ参照できます。同じ駒・パッチ・集計条件の再取得で候補を入れ替えます。
+The sync command reads the public [MetaTFT builds](https://www.metatft.com/units) for the requested champions in display order and saves them to `metatft.sqlite` in the working directory. Replace `19.2b` with the displayed patch. The `--patch` option checks that the page matches your request. You can look up older patches only if you saved them earlier. Syncing again replaces builds for the same champion, patch, and filters.
 
-`items.kind` は通常装備（`normal`）、アーティファクト（`artifact`）、レディアント（`radiant`）の3種類です。`normal` は3枠とも通常のビルド、他の2種類は該当装備を含むビルドを返します。混在するビルドは両方の枠に数えます。各種類の上限は既定で4件です（`sync --limit` で変更可能）。`show` はオフラインで使えます。
+| Item kind | Builds returned by `show --kind` |
+| --- | --- |
+| `normal` | All three items are standard items |
+| `artifact` | At least one Artifact |
+| `radiant` | At least one Radiant item |
 
-## 利用範囲
+A build with both special item types counts toward both limits. The default is up to four builds per category. Adjust it with `sync --limit`. The `show` command works offline.
 
-- 試合後の学習専用です。対戦中の判断支援、相手のリアルタイム追跡、ゲームの自動操作は対象外です。
-- [RiotのTFTポリシー](https://developer.riotgames.com/docs/tft) と [一般ポリシー](https://developer.riotgames.com/policies/general) を確認してください。プレイヤー向け製品にはAPI利用の有無を問わず登録が求められます。提供前に登録・審査・指定の権利表示を確認してください。
-- [TFT Academy](https://tftacademy.com/policies/terms-of-use) と [MetaTFT](https://www.metatft.com/tos) は任意の参照先です。サイトのデータ、画像、SQLiteや外部Skillは同梱しません。
+## Scope and distribution
+
+- Use this project for post-game study only. Live coaching, real-time opponent tracking, and gameplay automation are outside its scope.
+- Review Riot's [TFT policy](https://developer.riotgames.com/docs/tft) and [general policies](https://developer.riotgames.com/policies/general). Player-facing products require registration even without API use. Check registration, review, and attribution requirements before release.
+- [TFT Academy](https://tftacademy.com/policies/terms-of-use) and [MetaTFT](https://www.metatft.com/tos) are optional references. This repository excludes third-party data, images, SQLite databases, and external skills.

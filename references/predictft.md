@@ -1,9 +1,9 @@
-# PredicTFT での戦闘比較
+# Compare fights in PredicTFT
 
-1. [入力例](../examples/boards.json) を出力フォルダへ複製し、実際の盤面で置き換える。最初の案は変更なし。配置、所持素材で作れる装備、控えやショップの駒の順に一つずつ比較する。推し指定を装備枠に入れない。
-2. `python -m tft_replay_review plan INPUT -o PLAN` で共有リンクを作る。セット19で確認した非公式の形式。別セットに流用しない。利用者が [World Model](https://predictft.com/world-model/) の公開画面で手動検証する。各リンクを新しいタブで開き、開始前に駒・星・装備・左右が反映されたか確認する。未対応のIDで駒が消えたら比較を中止し、盤面エディタの共有リンクと照合する。
-3. 「1秒進む」で戦闘を進め、決着表示と秒数を記録する。次の試行は進行スライダーで Home を押し、0秒を確認後「別の結末を想像する」で再抽選する。再読み込み、途中の優勢表示、失敗やタイムアウトは数えない。操作名が変わった場合は実画面を確認する。
-4. まず各条件を少数試し、有力案と元配置を同じ試行数で追加検証する。決着のみを入力順に `compare` に渡す。未決着のみなら `-`。比較相手が異なるときは入力ファイルを分け、実際に当たっていない相手の actual は ? とする。
-5. 元配置で実戦と同じ結果が過半数に届かない場合は判断保留とする。これは簡易的な再現性チェック。少数試行の差から因果関係は断定できない。
+1. Copy the [example input](../examples/boards.json) to a private output directory and enter the observed boards. Keep the first variant unchanged. Test one change at a time, starting with positioning, then craftable items, then units on the bench or in the shop. Keep the Bias selection out of item slots.
+2. Generate links with `python -m tft_replay_review plan INPUT -o PLAN`. The unofficial link format was tested for Set 19 only. Have the user open each link in a new tab in [World Model](https://predictft.com/world-model/). Verify units, star levels, items, and orientation before starting. If a unit disappears, stop and check its ID against a link from the board editor.
+3. Advance combat one second at a time. Record the final outcome and elapsed seconds. For another trial, focus the timeline, press Home, confirm it reads zero, and request a different outcome. Check the current controls if their labels change. Exclude reloads, mid-fight predictions, errors, and timeouts.
+4. Start with a few trials per variant. Run more trials for promising changes and the baseline, keeping their totals equal. Pass completed outcomes to `compare` in board order. Use `-` if none finished. Use separate input files for different opponents and set `actual` to `?` for opponents the player never faced.
+5. Treat the comparison as inconclusive unless a strict majority of baseline trials reproduce the recorded outcome. This is a basic consistency check. Small samples cannot establish causation.
 
-自動操作の許可は未確認。内部APIへのアクセスや自動連打は行わない。サイトが利用できない場合、利用者から得た既存の決着記録だけを使う。
+Permission to automate PredicTFT has not been verified. Avoid internal APIs and automated clicks. If the site is unavailable, use only completed trials supplied by the user.

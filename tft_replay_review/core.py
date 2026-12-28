@@ -99,9 +99,9 @@ def combine(plans, results):
         for token in [] if result == "-" else result.split():
             if not re.fullmatch("[WL][1-9][0-9]*", token):
                 raise ValueError(token)
-            runs.append(["勝ち" if token[0] == "W" else "負け", int(token[1:])])
+            runs.append(["win" if token[0] == "W" else "loss", int(token[1:])])
         if runs:
-            wins = sum(r[0] == "勝ち" for r in runs)
+            wins = sum(r[0] == "win" for r in runs)
             trials.append(dict(plan, wins=wins, losses=len(runs) - wins, runs=runs))
     for trial in trials:
         if "round" not in trial:
@@ -110,12 +110,12 @@ def combine(plans, results):
             (t for t in trials if t["round"] == trial["round"] and t["baseline"]), None
         )
         if base is None or trial["actual"] == "?":
-            trial["hold"] = "基準の試行結果か実戦の勝敗が不明です。"
+            trial["hold"] = "The baseline results or the recorded outcome are missing."
         else:
             wins, losses = base["wins"], base["losses"]
-            actual = "勝ち" if base["actual"] == "W" else "負け"
-            if (wins if actual == "勝ち" else losses) * 2 <= wins + losses:
+            actual = "win" if base["actual"] == "W" else "loss"
+            if (wins if actual == "win" else losses) * 2 <= wins + losses:
                 trial["hold"] = (
-                    f"実戦は{actual}。元配置では{wins}勝{losses}敗で、実戦と同じ結果が過半数に届いていません。"
+                    f"The recorded fight was a {actual}. The baseline ({wins}W {losses}L) reproduced that outcome in half or fewer of the trials."
                 )
     return trials
