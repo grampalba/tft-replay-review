@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tft-replay-review"
+version = "0.1.0"
+description = "Review recorded TFT fights with PredicTFT World Model board comparisons"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+video = ["opencv-python>=4.8", "numpy>=1.24"]
+
+[project.scripts]
+tft-review = "tft_replay_review.__main__:main"
+
+[tool.setuptools]
+packages = ["tft_replay_review"]

@@ -1,0 +1,24 @@
+[
+  {
+    "stage": 4,
+    "round": "4-5",
+    "actual": "L",
+    "mine": ["14 Garen 2", "41 Jinx 2 InfinityEdge", "47 Lucian 1"],
+    "enemy": ["13 Gragas 2", "47 Ahri 2 ArchangelsStaff"],
+    "aug": [],
+    "enemyAug": [],
+    "variants": [
+      {"label": "元配置", "note": "動作確認用の架空の盤面。"},
+      {
+        "label": "後列を左右交換",
+        "note": "前衛と装備は固定する。",
+        "replace": {"41": "47 Jinx 2 InfinityEdge", "47": "41 Lucian 1"}
+      },
+      {
+        "label": "控えを追加",
+        "note": "空き枠と控えがあった場合だけ検討する。",
+        "add": ["15 Kennen 1"]
+      }
+    ]
+  }
+]
